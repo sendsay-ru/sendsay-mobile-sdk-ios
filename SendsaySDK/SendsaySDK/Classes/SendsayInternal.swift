@@ -222,7 +222,7 @@ public class SendsayInternal: SendsayType {
     /// When integrating push notifications(or when testing), we
     /// advise you to turn this feature on before initializing the SDK.
     /// Self-check only runs in debug mode and does not do anything in release builds.
-    public var checkPushSetup: Bool = false
+    public var checkPushSetup: Bool = true
 
     public var appInboxProvider: AppInboxProvider = DefaultAppInboxProvider()
 
