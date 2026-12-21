@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DABF18660F514C439C00E071 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABF18660F514C439C00E072 /* SceneDelegate.swift */; };
 		01764BC42087742100D0D673 /* ConfigurationSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01764BC32087742100D0D673 /* ConfigurationSpec.swift */; };
 		01764BC62087775800D0D673 /* config_valid.plist in Resources */ = {isa = PBXBuildFile; fileRef = 01764BC52087775800D0D673 /* config_valid.plist */; };
 		01764BC82087794000D0D673 /* config_valid2.plist in Resources */ = {isa = PBXBuildFile; fileRef = 01764BC72087793F00D0D673 /* config_valid2.plist */; };
@@ -561,6 +562,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		DABF18660F514C439C00E072 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		01764BC32087742100D0D673 /* ConfigurationSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigurationSpec.swift; sourceTree = "<group>"; };
 		01764BC52087775800D0D673 /* config_valid.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = config_valid.plist; sourceTree = "<group>"; };
 		01764BC72087793F00D0D673 /* config_valid2.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = config_valid2.plist; sourceTree = "<group>"; };
@@ -1025,6 +1027,8 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B1BE5AAF2E0C38CC00B425CA /* Extensions */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Extensions;
 			sourceTree = "<group>";
 		};
@@ -2134,6 +2138,7 @@
 				C0EA5FCD20CE95EE00660802 /* Resources */,
 				C0EA5FCE20CE960700660802 /* Views */,
 				C0F6C4E22098A1AB00834E21 /* AppDelegate.swift */,
+				DABF18660F514C439C00E072 /* SceneDelegate.swift */,
 				C0843CF020B6DC6000FAF0CB /* Example.entitlements */,
 				55F6A41729891F130029D628 /* ExampleAuthProvider.swift */,
 			);
@@ -2812,13 +2817,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SendsaySDKTests/Pods-SendsaySDKTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SendsaySDKTests/Pods-SendsaySDKTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2833,13 +2834,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SendsayDependencies-Example/Pods-SendsayDependencies-Example-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-SendsayDependencies-Example/Pods-SendsayDependencies-Example-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -3011,6 +3008,7 @@
 				558DFADD2B2B442400177800 /* ExampleInAppContentBlockCallback.swift in Sources */,
 				55B6E6CA2C359FE70052FC2B /* AnonymizeViewController.swift in Sources */,
 				C0F6C4E32098A1AB00834E21 /* AppDelegate.swift in Sources */,
+				DABF18660F514C439C00E071 /* SceneDelegate.swift in Sources */,
 				31C7B4262A822FE7001BA5E2 /* SendsayTabBarController.swift in Sources */,
 				313E30682C22B21200375D4B /* InAppContentBlockCarouselViewController.swift in Sources */,
 				55EFD7A329225207002569FB /* ExampleAppInboxProvider.swift in Sources */,

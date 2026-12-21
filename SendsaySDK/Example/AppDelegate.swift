@@ -11,23 +11,19 @@ import SendsaySDK
 import UserNotifications
 import IQKeyboardManagerSwift
 import Firebase
-//import FirebaseMessaging
 
 // This protocol is used queried using reflection by native iOS SDK to see if SDK is used by our example app
 @objc(IsSendsayExampleApp)
-protocol IsSendsayExampleApp {
-}
+protocol IsSendsayExampleApp {}
 
 @UIApplicationMain
 class AppDelegate: SendsayAppDelegate {
 
     static let memoryLogger = MemoryLogger()
-    var window: UIWindow?
-    var alertWindow: UIWindow?
     private var pendingAlerts: [AlertMessage] = []
-    private var isPresentingAlert = false
+    private weak var sceneDelegate: SceneDelegate?
 
-    private struct AlertMessage {
+    struct AlertMessage {
         let title: String
         let message: String
     }
@@ -113,37 +109,6 @@ class AppDelegate: SendsayAppDelegate {
         return true
     }
 
-    func application(
-        _ application: UIApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-    ) -> Bool {
-        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-            let incomingURL = userActivity.webpageURL
-            else { return false }
-        Sendsay.shared.trackCampaignClick(url: incomingURL, timestamp: nil)
-        if let type = DeeplinkType(input: incomingURL.absoluteString) {
-            DeeplinkManager.manager.setDeeplinkType(type: type)
-        }
-        return incomingURL.host == "old.panaxeo.com"
-    }
-
-    func application(
-           _ app: UIApplication,
-           open url: URL,
-           options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-       ) -> Bool {
-        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false), components.scheme == "sendsay" {
-            if let type = DeeplinkType(input: url.absoluteString) {
-                DeeplinkManager.manager.setDeeplinkType(type: type)
-            } else {
-                onMain(self.showAlert("Deeplink received", url.absoluteString))
-            }
-            return true
-        }
-        return false
-    }
-
     private static func notifyNewSegments(categoryName: String, segments: [SegmentDTO]) {
         Sendsay.logger.log(
             .verbose,
@@ -151,10 +116,6 @@ class AppDelegate: SendsayAppDelegate {
                 return "{ segmentation_id=\($0.segmentationId), id=\($0.id) }"
             }.joined() + "]"
         )
-    }
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        presentNextAlert()
     }
 
     override func userNotificationCenter(
@@ -172,71 +133,33 @@ extension AppDelegate {
         ])
     }
 
+    /// Change routes SDK alerts to the single scene, retaining pre-connection events.
     private func enqueueAlerts(_ alerts: [AlertMessage]) {
         onMain {
-            self.pendingAlerts.append(contentsOf: alerts)
-            self.presentNextAlert()
+            if let sceneDelegate = self.sceneDelegate {
+                sceneDelegate.enqueueAlerts(alerts)
+            } else {
+                self.pendingAlerts.append(contentsOf: alerts)
+            }
         }
     }
 
-    private func presentNextAlert() {
-        guard !isPresentingAlert else {
-            return
-        }
-        guard !pendingAlerts.isEmpty else {
-            if let alertWindow = alertWindow {
-                let wasKeyWindow = alertWindow.isKeyWindow
-                alertWindow.isHidden = true
-                self.alertWindow = nil
-                if wasKeyWindow {
-                    window?.makeKeyAndVisible()
-                }
-            }
-            return
-        }
-        // Defer alerts received during launch or background delivery.
-        guard UIApplication.shared.applicationState == .active else {
-            return
-        }
+    /// Transfers alerts received before UIKit connected the scene.
+    func attachScene(_ sceneDelegate: SceneDelegate) {
+        self.sceneDelegate = sceneDelegate
+        let alerts = pendingAlerts
+        pendingAlerts.removeAll()
+        sceneDelegate.enqueueAlerts(alerts)
+    }
 
-        if alertWindow == nil {
-            let newWindow: UIWindow
-            if let scene = window?.windowScene {
-                newWindow = UIWindow(windowScene: scene)
-            } else {
-                newWindow = UIWindow(frame: UIScreen.main.bounds)
-            }
-            newWindow.rootViewController = UIViewController()
-            newWindow.windowLevel = .alert + 1
-            alertWindow = newWindow
-        }
-        guard let presenter = alertWindow?.rootViewController else {
-            return
-        }
-
-        let next = pendingAlerts.removeFirst()
-        let alert = UIAlertController(
-            title: next.title,
-            message: next.message,
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(
-            title: "ОК",
-            style: .default,
-            handler: { [weak self, weak alert] _ in
-                guard let self = self, let alert = alert else {
-                    return
-                }
-                // Present the next item only after dismissal has completed.
-                alert.dismiss(animated: true) { [weak self] in
-                    self?.isPresentingAlert = false
-                    self?.presentNextAlert()
-                }
-            }
-        ))
-        isPresentingAlert = true
-        alertWindow?.makeKeyAndVisible()
-        presenter.present(alert, animated: true)
+    /// Keeps undismissed alerts if UIKit disconnects and later restores the UI.
+    func detachScene(
+        _ sceneDelegate: SceneDelegate,
+        pendingAlerts: [AlertMessage]
+    ) {
+        guard self.sceneDelegate === sceneDelegate else { return }
+        self.sceneDelegate = nil
+        self.pendingAlerts.insert(contentsOf: pendingAlerts, at: 0)
     }
 }
 
@@ -329,24 +252,6 @@ private enum PushPayloadFormatter {
         return String(decoding: data, as: UTF8.self)
     }
 }
-
-//extension AppDelegate: MessagingDelegate {
-//  // [START refresh_token]
-//  func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-//    print("Firebase registration token: \(String(describing: fcmToken))")
-//
-//    let dataDict: [String: String] = ["token": fcmToken ?? ""]
-//    NotificationCenter.default.post(
-//      name: Notification.Name("FCMToken"),
-//      object: nil,
-//      userInfo: dataDict
-//    )
-//    // TODO: If necessary send token to application server.
-//    // Note: This callback is fired at each app startup and whenever a new token is generated.
-//  }
-//
-//  // [END refresh_token]
-//}
 
 class InAppDelegate: InAppMessageActionDelegate {
     let overrideDefaultBehavior: Bool
