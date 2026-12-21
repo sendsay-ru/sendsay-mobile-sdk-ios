@@ -9,37 +9,38 @@
 import Foundation
 import CoreData
 
+private struct SynchronousContextAction: @unchecked Sendable {
+    let run: () -> Void
+}
+
 extension NSManagedObjectContext {
-    func performAndWait<T>(_ block: () throws -> T) rethrows -> T {
-        return try _performAndWaitHelper(
-            fn: performAndWait, execute: block, rescue: { throw $0 }
-        )
+    
+//    @available(iOS, deprecated: 15.0, message: "This method is intended for older versions of iOS")
+    func performActionAndWait<T>(_ work: () throws -> T) rethrows -> T {
+        try performActionAndWaitHelper(work, rescue: { throw $0 })
     }
 
     /// Helper function for convincing the type checker that
     /// the rethrows invariant holds for performAndWait.
-    ///
-    /// Source: https://github.com/apple/swift/blob/bb157a070ec6534e4b534456d208b03adc07704b/stdlib/public/SDK/Dispatch/Queue.swift#L228-L249
-    private func _performAndWaitHelper<T>(
-        fn: (() -> Void) -> Void,
-        execute work: () throws -> T,
-        rescue: ((Error) throws -> (T))) rethrows -> T
-    {
-        var result: T?
-        var error: Error?
-        withoutActuallyEscaping(work) { _work in
-            fn {
-                do {
-                    result = try _work()
-                } catch let e {
-                    error = e
-                }
-            }
-        }
-        if let e = error {
-            return try rescue(e)
-        } else {
+    private func performActionAndWaitHelper<T>(
+        _ work: () throws -> T,
+        rescue: (Error) throws -> T
+    ) rethrows -> T {
+        let result: Swift.Result<T, Error> = withoutActuallyEscaping(work) { work in
+            var result: Swift.Result<T, Error>?
+            // The context finishes executing the action before performAndWait returns.
+            let action = SynchronousContextAction(run: {
+                result = Swift.Result(catching: work)
+            })
+            performAndWait { action.run() }
             return result!
+        }
+
+        switch result {
+        case .success(let value):
+            return value
+        case .failure(let error):
+            return try rescue(error)
         }
     }
 }

@@ -187,8 +187,8 @@ extension SendsayInternal {
 
     private func readNotificationData(from source: [AnyHashable: Any]) -> NotificationData {
         var notificationData = NotificationData.deserialize(
-//            attributes: source["data"] as? [String: Any] ??
-            attributes: source["attributes"] as? [String: Any]
+            attributes: source["data"] as? [String: Any]
+            ?? source["attributes"] as? [String: Any]
             ?? [:],
             campaignData: source["url_params"] as? [String: Any] ?? [:],
             consentCategoryTracking: source["consent_category_tracking"] as? String ?? nil,

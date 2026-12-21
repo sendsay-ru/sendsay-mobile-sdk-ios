@@ -16,7 +16,7 @@ Pod::Spec.new do |s|
   #
 
   s.name         = "SendsaySDK"
-  s.version      = "0.2.0"
+  s.version      = "0.2.1"
   s.summary      = "Sendsay SDK used to track and fetch data from Sendsay Experience Cloud."
 
   # This description is used to generate tags and improve search results.
@@ -59,7 +59,7 @@ Pod::Spec.new do |s|
   #  the deployment target. You can optionally include the target after the platform.
   #
 
-  s.platform     = :ios, "13.0"
+  s.platform     = :ios, "15.0"
   s.swift_versions = ['5.9', '5.10']
 
   # ――― Source Location ―――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #
